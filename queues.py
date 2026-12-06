@@ -47,18 +47,4 @@ class queue:
             print(current.data)
             current = current.next
         
-
-g = queue()
-g.enqeue(4)
-g.enqeue(7)
-g.enqeue(48)
-g.enqeue(41)
-g.enqeue(42)
-g.enqeue(44)
-g.enqeue(5)
-g.enqeue(9)
-g.deqeue()
-g.deqeue()
-g.print()
-  
     

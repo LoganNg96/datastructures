@@ -1,9 +1,10 @@
 from queues import queue
 class Node:
-    def __init__(self, value):
+    def __init__(self, value, height):
         self.value = value
         self.left = None
         self.right = None
+        self.height = height
 
 class Binary_tree:
     def __init__(self): 
@@ -23,7 +24,7 @@ class Binary_tree:
                 continue
 
             data = int(line)
-            self.root = self.insert(self.root, data)
+            self.root = self.insert(self.root, data, 1)
 
         file.close()
 
@@ -43,16 +44,15 @@ class Binary_tree:
             self.unsorted_root = self.unsorted_insert(self.unsorted_root, data)
         file.close()
 
-    def insert(self, root, value):
-
+    def insert(self, root, value, height):
         if root is None:
-            return Node(value)
+            return Node(value, height)
 
         if value > root.value:
-            root.right = self.insert(root.right, value)
+            root.right = self.insert(root.right, value, height+1)
 
         elif value <= root.value:
-            root.left = self.insert(root.left, value)
+            root.left = self.insert(root.left, value, height+1)
 
         return root
 
@@ -193,12 +193,84 @@ class Binary_tree:
         print("Your value is not in the tree :(")
         return False
 
-        
-            
+    def get_height(self, root):
+        if root == None:
+            return 0
+
+        return root.height
+
+    def right_rotate(self, root):
+        new_root = root.left
+        old_root = new_root.right
+
+        old_root.right = root
+        root.left = old_root
+
+        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
+        new_root.height = 1 + max(self.get_height(new_root.left), self.get_height(new_root.right))
+
+        return new_root
+
+    def left_rotate(self, root):
+        #rotates them
+        new_root = root.right
+        old_root = new_root.left
+
+        new_root.left = root
+        root.right = old_root
+        #before rotation height
+        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
+        #after rotations heihgt
+        new_root.height = 1 + max(self.get_height(new_root.left), self.get_height(new_root.right))
+
+        return new_root
+
+    def balance_tree(self, root, value):
+        if root == None:
+            return Node(value)
+        #finds spot and places it their
+        if value > root.value:
+            root.right = self.balance_tree(root.right, value)
+        #also finds spot and places it
+        elif value <= root.value:
+            root.left = self.balance_tree(root.left, value)
+        #checks height agian
+        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
+
+        #balanced factor
+        balanced_factor = (self.get_height(root.left) - self.get_height(root.right))
+        #ll case
+        #if :
+         #   self.left_rotate(value)
 
 
 
-        
+
+        #rr case
+        #if:
+       #     self.right_rotate(value)
+
+        return root
+    
+    def print_tree_visual(self, root:Node):
+        q = queue()
+        q.enqeue(root)
+
+        current_height = root.height
+        while q.head != None:
+            current = q.deqeue()
+            if current_height != current.height:
+                print("\n", end="")
+                current_height = current_height + 1
+            print(current.value, end=" ")
+
+            if current.left != None:
+                q.enqeue(current.left)
+
+
+
+            if current.right != None:
+                q.enqeue(current.right)
 
     def print_tree(self, root):
         if root is None:
@@ -213,6 +285,5 @@ class Binary_tree:
 
 
 tree = Binary_tree()
-tree.read_unsorted_data()
-tree.print_tree(tree.unsorted_root)
-tree.BFS(tree.unsorted_root)
+tree.read_data()
+tree.print_tree_visual(tree.root)
