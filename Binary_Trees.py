@@ -252,22 +252,56 @@ class Binary_tree:
 
         return root
     
-    def print_tree_visual(self, root:Node):
+    def print_tree_visual(self, root: Node):
         q = queue()
         q.enqeue(root)
 
+        lowest_height = root.height
+
+        # Find lowest height
+        temp = queue()
+        temp.enqeue(root)
+
+        while temp.head != None:
+            current = temp.deqeue()
+
+            if current.height > lowest_height:
+                lowest_height = current.height
+
+            if current.left != None:
+                temp.enqeue(current.left)
+
+            if current.right != None:
+                temp.enqeue(current.right)
+
         current_height = root.height
+
+        low_height = lowest_height
+        if low_height % 2 == 1:
+            lowest_height = lowest_height + 1
+            lowest_height = low_height + 1
+
+
         while q.head != None:
             current = q.deqeue()
+
             if current_height != current.height:
                 print("\n", end="")
-                current_height = current_height + 1
+                current_height = current.height
+                if low_height < 1:
+                    print(current.value, end=" ")
+                    continue
+                print(" " * int(low_height - 2), end=" ")
+                low_height = low_height - 2
+
+            if current_height == 1:
+                print(" " * lowest_height, end=" ")
+
+
             print(current.value, end=" ")
 
             if current.left != None:
                 q.enqeue(current.left)
-
-
 
             if current.right != None:
                 q.enqeue(current.right)
