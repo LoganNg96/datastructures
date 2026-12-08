@@ -1,4 +1,6 @@
 from queues import queue
+
+
 class Node:
     def __init__(self, value, height):
         self.value = value
@@ -6,10 +8,12 @@ class Node:
         self.right = None
         self.height = height
 
+
 class Binary_tree:
-    def __init__(self): 
+    def __init__(self):
         self.root = None
         self.unsorted_root = None
+        self.dummy_root = None
 
     def read_data(self):
         file = open("linkedlist_input.txt", "r")
@@ -42,6 +46,7 @@ class Binary_tree:
 
             data = int(line)
             self.unsorted_root = self.unsorted_insert(self.unsorted_root, data)
+
         file.close()
 
     def insert(self, root, value, height):
@@ -49,12 +54,29 @@ class Binary_tree:
             return Node(value, height)
 
         if value > root.value:
-            root.right = self.insert(root.right, value, height+1)
+            root.right = self.insert(root.right, value, height + 1)
 
         elif value <= root.value:
-            root.left = self.insert(root.left, value, height+1)
+            root.left = self.insert(root.left, value, height + 1)
 
         return root
+
+    def insert_dummys(self, root):
+        if root is None:
+            return None
+
+        dummy_root = Node(root.value, root.height)
+
+        dummy_root.left = self.insert_dummys(root.left)
+        dummy_root.right = self.insert_dummys(root.right)
+
+        if dummy_root.left is None and dummy_root.right is not None:
+            dummy_root.left = Node(-1, root.height + 1)
+
+        elif dummy_root.right is None and dummy_root.left is not None:
+            dummy_root.right = Node(-1, root.height + 1)
+
+        return dummy_root
 
     def unsorted_insert(self, unsorted_root, value):
         if unsorted_root is None:
@@ -64,34 +86,46 @@ class Binary_tree:
         unsorted_root.left = self.unsorted_insert(unsorted_root.left, value)
 
         return unsorted_root
-    
+
     def remove(self, root, value):
         if root is None:
             return None
-        # find the number
+
+        # Find the number
         if value < root.value:
             root.left = self.remove(root.left, value)
+
         elif value > root.value:
             root.right = self.remove(root.right, value)
+
         else:
-            #THREE CASES
-            # Case 1, no children, this also works with the c2 code because root.left is still none so it would replace itself with none.
+            # THREE CASES
+
+            # Case 1, no children
+            # This also works with the C2 code because root.left is still None,
+            # so it would replace itself with None.
+
             # Case 2, 1 child
             if root.left == None:
                 return root.right
+
             elif root.right == None:
                 return root.left
+
             # Case 3, 2 children
-            successor = root.right  
+            successor = root.right
+
             while successor.left:
                 successor = successor.left
+
             root.value = successor.value
+
             # Finds the double guy
             root.right = self.remove(root.right, successor.value)
+
         return root
 
     def find_nearest_ancestor_recursion(self, root, value, path):
-
         if root is None:
             return
 
@@ -103,10 +137,7 @@ class Binary_tree:
         elif value > root.value:
             self.find_nearest_ancestor_recursion(root.right, value, path)
 
-
-
     def find_nearest_ancestor(self, root, value, value2):
-
         path1 = []
         path2 = []
 
@@ -116,7 +147,6 @@ class Binary_tree:
         i = 0
 
         while i < len(path1) and i < len(path2):
-
             if path1[i] != path2[i]:
                 return path1[i - 1]
 
@@ -127,6 +157,7 @@ class Binary_tree:
     def inorder_print(self, root):
         if root is None:
             return
+
         self.inorder_print(root.left)
         print(root.value)
         self.inorder_print(root.right)
@@ -139,11 +170,11 @@ class Binary_tree:
         right_down = self.find_depth_recursive(root.right)
 
         return 1 + max(left_down, right_down)
-    
+
     def find_depth(self, root):
         print(self.find_depth_recursive(root))
         return self.find_depth_recursive(root)
-    
+
     def DFS_recursion(self, root, value):
         if root is None:
             return False
@@ -159,14 +190,15 @@ class Binary_tree:
 
         return False
 
-
     def DFS(self, unsorted_root, value):
         if self.DFS_recursion(unsorted_root, value) == True:
             print("your number is in the tree")
+
         else:
             print("your number is not in the tree, try a different value?")
+
         return self.DFS_recursion(unsorted_root, value)
-    
+
     def BFS(self, root):
         if root == None:
             print("nothing in tree")
@@ -206,61 +238,88 @@ class Binary_tree:
         old_root.right = root
         root.left = old_root
 
-        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
-        new_root.height = 1 + max(self.get_height(new_root.left), self.get_height(new_root.right))
+        root.height = 1 + max(
+            self.get_height(root.left),
+            self.get_height(root.right)
+        )
+
+        new_root.height = 1 + max(
+            self.get_height(new_root.left),
+            self.get_height(new_root.right)
+        )
 
         return new_root
 
     def left_rotate(self, root):
-        #rotates them
+        # Rotates them
         new_root = root.right
         old_root = new_root.left
 
         new_root.left = root
         root.right = old_root
-        #before rotation height
-        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
-        #after rotations heihgt
-        new_root.height = 1 + max(self.get_height(new_root.left), self.get_height(new_root.right))
+
+        # Before rotation height
+        root.height = 1 + max(
+            self.get_height(root.left),
+            self.get_height(root.right)
+        )
+
+        # After rotations height
+        new_root.height = 1 + max(
+            self.get_height(new_root.left),
+            self.get_height(new_root.right)
+        )
 
         return new_root
 
     def balance_tree(self, root, value):
         if root == None:
             return Node(value)
-        #finds spot and places it their
+
+        # Finds spot and places it there
         if value > root.value:
             root.right = self.balance_tree(root.right, value)
-        #also finds spot and places it
+
+        # Also finds spot and places it
         elif value <= root.value:
             root.left = self.balance_tree(root.left, value)
-        #checks height agian
-        root.height = 1 + max(self.get_height(root.left), self.get_height(root.right))
 
-        #balanced factor
-        balanced_factor = (self.get_height(root.left) - self.get_height(root.right))
-        #ll case
-        #if :
-         #   self.left_rotate(value)
+        # Checks height again
+        root.height = 1 + max(
+            self.get_height(root.left),
+            self.get_height(root.right)
+        )
 
+        # Balanced factor
+        balanced_factor = (
+            self.get_height(root.left) -
+            self.get_height(root.right)
+        )
 
+        # LL case
+        # if:
+        #     self.left_rotate(value)
 
-
-        #rr case
-        #if:
-       #     self.right_rotate(value)
+        # RR case
+        # if:
+        #     self.right_rotate(value)
 
         return root
-    
-    def print_tree_visual(self, root: Node):
-        q = queue()
-        q.enqeue(root)
 
-        lowest_height = root.height
+    def print_tree_visual(self, root, dummy_root):
+        dummy_root = self.insert_dummys(root)
+
+        if dummy_root is None:
+            return
+
+        q = queue()
+        q.enqeue(dummy_root)
+
+        lowest_height = dummy_root.height
 
         # Find lowest height
         temp = queue()
-        temp.enqeue(root)
+        temp.enqeue(dummy_root)
 
         while temp.head != None:
             current = temp.deqeue()
@@ -274,37 +333,38 @@ class Binary_tree:
             if current.right != None:
                 temp.enqeue(current.right)
 
-        current_height = root.height
-
-        low_height = lowest_height
-        if low_height % 2 == 1:
-            lowest_height = lowest_height + 1
-            lowest_height = low_height + 1
-
+        current_height = dummy_root.height
+        space = 2 ** lowest_height
 
         while q.head != None:
             current = q.deqeue()
-
-            if current_height != current.height:
-                print("\n", end="")
-                current_height = current.height
-                if low_height < 1:
-                    print(current.value, end=" ")
-                    continue
-                print(" " * int(low_height - 2), end=" ")
-                low_height = low_height - 2
-
-            if current_height == 1:
-                print(" " * lowest_height, end=" ")
-
-
-            print(current.value, end=" ")
 
             if current.left != None:
                 q.enqeue(current.left)
 
             if current.right != None:
                 q.enqeue(current.right)
+
+            if current_height != current.height:
+                power = lowest_height - current.height
+                space = 2 * 2 ** power
+
+                print("\n", end="")
+                current_height = current.height
+                print(" " * space, end="")
+
+            if current_height == 1:
+                print(" " * (2 ** lowest_height - current.height), end="")
+
+                if current.value != -1:
+                    print(current.value, end="")
+
+                continue
+
+            if current.value != -1:
+                print(current.value, end="")
+
+            print(" " * (2 * space), end="")
 
     def print_tree(self, root):
         if root is None:
@@ -320,4 +380,5 @@ class Binary_tree:
 
 tree = Binary_tree()
 tree.read_data()
-tree.print_tree_visual(tree.root)
+tree.insert_dummys(tree.dummy_root)
+tree.print_tree_visual(tree.root, tree.dummy_root)
