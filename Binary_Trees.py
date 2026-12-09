@@ -61,20 +61,26 @@ class Binary_tree:
 
         return root
 
-    def insert_dummys(self, root):
+    def insert_dummys(self, root, maxheight=None):
         if root is None:
             return None
 
+        if maxheight is None:
+            maxheight = self.find_depth_recursive(root)
+
         dummy_root = Node(root.value, root.height)
 
-        dummy_root.left = self.insert_dummys(root.left)
-        dummy_root.right = self.insert_dummys(root.right)
+        if root.height < maxheight:
 
-        if dummy_root.left is None and dummy_root.right is not None:
-            dummy_root.left = Node(-1, root.height + 1)
+            if root.left is None:
+                dummy_root.left = self.insert_dummys(Node(-1, root.height + 1), maxheight)
+            else:
+                dummy_root.left = self.insert_dummys(root.left, maxheight)
 
-        elif dummy_root.right is None and dummy_root.left is not None:
-            dummy_root.right = Node(-1, root.height + 1)
+            if root.right is None:
+                dummy_root.right = self.insert_dummys(Node(-1, root.height + 1), maxheight)
+            else:
+                dummy_root.right = self.insert_dummys(root.right, maxheight)
 
         return dummy_root
 
@@ -238,15 +244,9 @@ class Binary_tree:
         old_root.right = root
         root.left = old_root
 
-        root.height = 1 + max(
-            self.get_height(root.left),
-            self.get_height(root.right)
-        )
+        root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
 
-        new_root.height = 1 + max(
-            self.get_height(new_root.left),
-            self.get_height(new_root.right)
-        )
+        new_root.height = 1 + max(self.get_height(new_root.left),self.get_height(new_root.right))
 
         return new_root
 
@@ -259,16 +259,10 @@ class Binary_tree:
         root.right = old_root
 
         # Before rotation height
-        root.height = 1 + max(
-            self.get_height(root.left),
-            self.get_height(root.right)
-        )
+        root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
 
         # After rotations height
-        new_root.height = 1 + max(
-            self.get_height(new_root.left),
-            self.get_height(new_root.right)
-        )
+        new_root.height = 1 + max(self.get_height(new_root.left),self.get_height(new_root.right))
 
         return new_root
 
@@ -285,16 +279,10 @@ class Binary_tree:
             root.left = self.balance_tree(root.left, value)
 
         # Checks height again
-        root.height = 1 + max(
-            self.get_height(root.left),
-            self.get_height(root.right)
-        )
+        root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
 
         # Balanced factor
-        balanced_factor = (
-            self.get_height(root.left) -
-            self.get_height(root.right)
-        )
+        balanced_factor = (self.get_height(root.left) -self.get_height(root.right))
 
         # LL case
         # if:
@@ -380,5 +368,5 @@ class Binary_tree:
 
 tree = Binary_tree()
 tree.read_data()
-tree.insert_dummys(tree.dummy_root)
+tree.dummy_root = tree.insert_dummys(tree.root)
 tree.print_tree_visual(tree.root, tree.dummy_root)
