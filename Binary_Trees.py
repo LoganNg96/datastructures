@@ -2,7 +2,7 @@ from queues import queue
 
 
 class Node:
-    def __init__(self, value, height):
+    def __init__(self, value, height=1):
         self.value = value
         self.left = None
         self.right = None
@@ -12,9 +12,9 @@ class Node:
 class Binary_tree:
     def __init__(self):
         self.root = None
-        self.unsorted_root = None
         self.dummy_root = None
-
+        self.unsorted_root = None
+        
     def read_data(self):
         file = open("linkedlist_input.txt", "r")
 
@@ -27,8 +27,8 @@ class Binary_tree:
             if line.strip() == '':
                 continue
 
-            data = int(line)
-            self.root = self.insert(self.root, data, 1)
+            data = int(line.strip())
+            self.root = self.balance_tree(self.root, data)
 
         file.close()
 
@@ -61,26 +61,25 @@ class Binary_tree:
 
         return root
 
-    def insert_dummys(self, root, maxheight=None):
+    def insert_dummys(self, root, depth=1, maxdepth=None):
         if root is None:
             return None
 
-        if maxheight is None:
-            maxheight = self.find_depth_recursive(root)
+        if maxdepth is None:
+            maxdepth = self.find_depth_recursive(root)
 
-        dummy_root = Node(root.value, root.height)
+        dummy_root = Node(root.value, depth)
 
-        if root.height < maxheight:
-
+        if depth < maxdepth:
             if root.left is None:
-                dummy_root.left = self.insert_dummys(Node(-1, root.height + 1), maxheight)
+                dummy_root.left = Node(-1, depth + 1)
             else:
-                dummy_root.left = self.insert_dummys(root.left, maxheight)
+                dummy_root.left = self.insert_dummys(root.left, depth + 1, maxdepth)
 
             if root.right is None:
-                dummy_root.right = self.insert_dummys(Node(-1, root.height + 1), maxheight)
+                dummy_root.right = Node(-1, depth + 1)
             else:
-                dummy_root.right = self.insert_dummys(root.right, maxheight)
+                dummy_root.right = self.insert_dummys(root.right, depth + 1, maxdepth)
 
         return dummy_root
 
@@ -241,31 +240,40 @@ class Binary_tree:
         new_root = root.left
         old_root = new_root.right
 
-        old_root.right = root
+        new_root.right = root
         root.left = old_root
 
-        root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
+        root.height = 1 + max(
+            self.get_height(root.left),
+            self.get_height(root.right)
+        )
 
-        new_root.height = 1 + max(self.get_height(new_root.left),self.get_height(new_root.right))
+        new_root.height = 1 + max(
+            self.get_height(new_root.left),
+            self.get_height(new_root.right)
+        )
 
         return new_root
 
     def left_rotate(self, root):
-        # Rotates them
         new_root = root.right
         old_root = new_root.left
 
         new_root.left = root
         root.right = old_root
 
-        # Before rotation height
-        root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
+        root.height = 1 + max(
+            self.get_height(root.left),
+            self.get_height(root.right)
+        )
 
-        # After rotations height
-        new_root.height = 1 + max(self.get_height(new_root.left),self.get_height(new_root.right))
+        new_root.height = 1 + max(
+            self.get_height(new_root.left),
+            self.get_height(new_root.right)
+        )
 
         return new_root
-
+    
     def balance_tree(self, root, value):
         if root == None:
             return Node(value)
@@ -282,16 +290,21 @@ class Binary_tree:
         root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
 
         # Balanced factor
-        balanced_factor = (self.get_height(root.left) -self.get_height(root.right))
+        balanced_factor = (self.get_height(root.left) - self.get_height(root.right))
 
-        # LL case
-        # if:
-        #     self.left_rotate(value)
-
-        # RR case
-        # if:
-        #     self.right_rotate(value)
-
+        if balanced_factor < -1 and value > root.right.value:
+            return self.left_rotate(root)
+        elif balanced_factor > 1 and value <= root.left.value:
+            return self.right_rotate(root)
+        elif balanced_factor > 1 and value > root.left.value:
+            root.left = self.left_rotate(root.left)
+            return self.right_rotate(root)
+        elif balanced_factor < -1 and value <= root.right.value:
+            root.right = self.right_rotate(root.right)
+            return self.left_rotate(root)
+        
+                
+                
         return root
 
     def print_tree_visual(self, root, dummy_root):
